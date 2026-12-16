@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="야 내려" />
+<meta name="theme-color" content="#0d0e10" />
+<meta name="format-detection" content="telephone=no" />
+<link rel="icon" type="image/png" href="icon.png" />
+<link rel="apple-touch-icon" href="icon.png" />
+<title>지하철 공익 월급계산기 - 야 내려 v1.6</title>
+<meta property="og:type" content="website" />
+<meta property="og:title" content="지하철 공익 월급계산기 - 야 내려 v1.6" />
+<meta property="og:description" content="지하철공익(사회복무요원) 교대근무 월급계산기 — 근무표를 달력에 입력하면 월급 자동 계산" />
+<meta property="og:image" content="https://wakttubbi.github.io/ya-naeryeo-calc/icon.png" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<style>
+  :root{--bg:#0d0e10;--card:#1a1c1f;--card2:#232629;--line:#2c2f33;--txt:#f2f3f5;--sub:#9aa0a6;--dim:#6b7177;--blue:#3d8bff;
+    --day:#3d8bff;--night:#8b6cff;--off:#6b7177;--rest:#3ecf8e;--leave:#23c4c4;--half:#46c4ff;--sick:#ff8a3d;--train:#7f8c2e;--holiday:#ff5b5b;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:'Pretendard','Pretendard Variable',-apple-system,sans-serif;}
+  #root{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;}
+  .screen{padding:20px 18px 100px;}
+  h1.title{font-size:30px;font-weight:800;margin:8px 2px 18px;letter-spacing:-.5px;}
+  .topbar{display:flex;align-items:center;gap:6px;margin:6px 0 18px;}
+  .topbar .back{font-size:24px;cursor:pointer;padding:2px 8px 2px 0;color:var(--txt);}
+  .topbar h2{font-size:22px;font-weight:800;margin:0;}
+  .card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:16px;}
+  .row{display:flex;align-items:center;gap:10px;} .muted{color:var(--sub);} .dim{color:var(--dim);}
+  .btn{background:var(--blue);color:#fff;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:700;width:100%;font-family:inherit;cursor:pointer;}
+  .btn:active{opacity:.85;} .btn-ghost{background:var(--card2);color:var(--txt);} .btn-sm{padding:10px;font-size:14px;}
+  .seg{display:flex;background:var(--card2);border-radius:12px;padding:4px;gap:4px;}
+  .seg button{flex:1;border:none;background:transparent;color:var(--sub);padding:9px;border-radius:9px;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer;}
+  .seg button.on{background:var(--blue);color:#fff;}
+  input,select,textarea{font-family:inherit;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px 12px;font-size:15px;width:100%;}
+  input:focus,select:focus{outline:none;border-color:var(--blue);}
+  label.fld{display:block;margin-bottom:14px;} label.fld .lab{font-size:13px;color:var(--sub);margin-bottom:6px;display:block;font-weight:600;}
+  .sec-lab{font-size:13px;color:var(--sub);font-weight:700;margin-bottom:12px;}
+  .menu-item{display:flex;align-items:center;gap:13px;padding:16px 14px;background:var(--card);border-radius:16px;margin-bottom:11px;cursor:pointer;}
+  .menu-item:active{background:var(--card2);}
+  .menu-ic{width:40px;height:40px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+  .menu-item .chev{color:var(--dim);font-size:20px;}
+  .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#141517;border-top:1px solid var(--line);display:flex;padding:9px 0 14px;z-index:50;}
+  .tabbar button{flex:1;background:none;border:none;color:var(--dim);font-family:inherit;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;}
+  .tabbar button.on{color:var(--blue);} .tabbar .ico{font-size:20px;line-height:1;}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:flex;align-items:flex-end;justify-content:center;}
+  .modal{background:var(--card);width:100%;max-width:440px;border-radius:22px 22px 0 0;padding:8px 18px 28px;max-height:90vh;overflow-y:auto;}
+  .modal .grip{width:42px;height:5px;background:#3a3d42;border-radius:3px;margin:8px auto 14px;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cal-dow{text-align:center;font-size:12px;color:var(--sub);padding:6px 0;font-weight:600;}
+  .cal-cell{aspect-ratio:1/1.22;border-radius:10px;background:var(--card2);padding:5px 3px;display:flex;flex-direction:column;align-items:center;cursor:pointer;border:1.5px solid transparent;position:relative;overflow:hidden;}
+  .cal-cell.out{opacity:.25;cursor:default;} .cal-cell.sel{border-color:var(--blue);}
+  .cal-num{font-size:13px;font-weight:700;} .cal-num.hol{color:var(--holiday);}
+  .cal-memo{position:absolute;top:3px;right:4px;font-size:8px;}
+  .cal-tag{font-size:9px;font-weight:800;margin-top:1px;border-radius:5px;padding:1px 3px;line-height:1.3;}
+  .cal-amt{font-size:8px;color:var(--rest);margin-top:auto;font-weight:600;}
+  .legend{display:flex;flex-wrap:wrap;gap:7px 11px;font-size:11.5px;color:var(--sub);margin-top:12px;}
+  .legend span{display:flex;align-items:center;gap:5px;} .dot{width:9px;height:9px;border-radius:3px;display:inline-block;}
+  .brk{display:flex;justify-content:space-between;padding:13px 2px;border-bottom:1px solid var(--line);}
+  .brk:last-child{border-bottom:none;} .brk .l{font-weight:700;} .brk .s{font-size:12.5px;color:var(--sub);margin-top:3px;} .brk .v{font-weight:800;font-size:17px;text-align:right;white-space:nowrap;}
+  .progress{height:8px;background:var(--card2);border-radius:4px;overflow:hidden;margin:14px 0 8px;}
+  .progress > div{height:100%;background:linear-gradient(90deg,#3d8bff,#5fa0ff);border-radius:4px;transition:width .1s linear;}
+  .stat3{display:flex;background:var(--card2);border-radius:14px;overflow:hidden;margin-top:6px;}
+  .stat3 > div{flex:1;text-align:center;padding:14px 4px;} .stat3 > div + div{border-left:1px solid var(--line);}
+  .stat3 .k{font-size:12px;color:var(--sub);} .stat3 .n{font-size:20px;font-weight:800;margin-top:5px;}
+  .leave-item{display:flex;align-items:center;gap:13px;padding:13px 2px;cursor:pointer;border-radius:12px;} .leave-item:active{background:var(--card2);}
+  .leave-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;font-weight:800;}
+  .opt{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+  .opt button{padding:10px 3px;border:1.5px solid var(--line);background:var(--card2);color:var(--sub);border-radius:11px;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;}
+  .cyc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+  .cyc-cell{aspect-ratio:1;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:800;cursor:pointer;border:1.5px solid var(--line);}
+  .note{font-size:12.5px;color:var(--dim);line-height:1.65;}
+  .switch{width:46px;height:27px;border-radius:14px;background:var(--card2);position:relative;cursor:pointer;transition:.2s;flex-shrink:0;}
+  .switch.on{background:var(--blue);} .switch i{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s;} .switch.on i{left:22px;}
+  .used-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);}
+  .used-row .x{color:var(--sick);font-weight:800;cursor:pointer;font-size:18px;padding:0 4px;}
+  .tag2{font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px;}
+  .round-row{display:flex;align-items:center;gap:8px;padding:7px 0;}
+  .round-row .rl{font-size:13px;color:var(--sub);width:64px;flex-shrink:0;}
+  .mini{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;}
+  .mini:active{opacity:.7;}
+  /* ---- 모바일 ---- */
+  input,select,textarea{font-size:16px;} /* 아이폰: 16px 미만이면 입력칸 누를 때 화면이 확대됨 */
+  input[type=date]{-webkit-appearance:none;appearance:none;min-height:46px;text-align:left;}
+  input{min-width:0;} .row>label.fld{flex:1 1 0;min-width:0;} /* 날짜칸 두 개 나란히 있을 때 화면 밖으로 삐져나가지 않게 */
+  .screen{padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(100px + env(safe-area-inset-bottom));}
+  .tabbar{padding-bottom:calc(14px + env(safe-area-inset-bottom));}
+  .tabbar,.cal-cell,.cyc-cell,.opt button,.menu-item,.leave-item,.btn,.mini{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+  .modal{max-height:90dvh;overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom));will-change:transform;}
+  .modal .grip{margin:6px auto 10px;}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;min-height:36px;}
+  .sheet-title{font-size:18px;}
+  .sheet-x{background:var(--card2);border:none;color:var(--sub);width:36px;height:36px;border-radius:50%;font-size:15px;cursor:pointer;flex-shrink:0;font-family:inherit;}
+  .used-row .x{background:none;border:none;padding:8px 10px;font-family:inherit;}
+  @media (hover:hover){.cal-cell:hover{border-color:#3a3d42;}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef} = React;
+
+const SALARY={2025:{이병:750000,일병:900000,상병:1200000,병장:1500000},2026:{이병:750000,일병:900000,상병:1200000,병장:1500000}};
+// 연도별 봉급: 설정에서 입력한 값 > 공식표 > 직전 연도 (2027년~ 미확정 → 기본은 2026과 동일)
+function salaryFor(p,y,r){for(let yy=y;yy>=2025;yy--){const t=p&&p.salaryTable&&p.salaryTable[yy];if(t&&t[r])return Number(t[r]);if(SALARY[yy])return SALARY[yy][r];}return SALARY[2026][r];}
+// 연도별 식비: 2025=7000, 2026=9000, 2027~ 별도 입력(없으면 2026 값)
+const mealRateFor=(p,y)=>y<=2025?p.mealCost2025:(y===2026?p.mealCost:(p.mealCost2027?p.mealCost2027:p.mealCost));
+const DAY_TYPES=['주간','야간','비번','휴무'];
+const PRESETS={'3교대':['주간','주간','주간','주간','주간','주간','주간','야간','비번','야간','비번','야간','비번','야간','비번','야간','비번','야간','비번','야간','비번'],'주야비휴':['주간','야간','비번','휴무'],'통상':['휴무','주간','주간','주간','주간','주간','휴무'],'주간전담':['주간'],'야간전담':['야간','비번','휴무']};
+const SICK_PAY_LIMIT=30; // 누적 30일 초과 병가는 봉급 미지급
+function contrib(s,n){switch(s){case '주간':case '야간':return{m:1,t:1};case '비번':return n?{m:1,t:1}:{m:0,t:0};case '오전반가':case '오전병가':return{m:0,t:1};case '오후반가':case '오후병가':return{m:1,t:1};default:return{m:0,t:0};}}
+const BASE_COLOR={주간:'var(--day)',야간:'var(--night)',비번:'var(--off)',휴무:'var(--rest)',대휴:'#2fb7a0',체육행사:'#a3e635',연가:'var(--leave)',오전반가:'var(--half)',오후반가:'var(--half)',병가:'var(--sick)',오전병가:'var(--sick)',오후병가:'var(--sick)',훈련:'var(--train)',보은연수:'#9aa0a6'};
+const CUSTOM_PALETTE=['#ffd24d','#ff9fb0','#c79bff','#7fd1a0','#ffa94d','#74c0fc','#ff8787'];
+function colorOf(st8,st){if(BASE_COLOR[st])return BASE_COLOR[st];const i=st8.profile.customLeaves.findIndex(c=>c.name===st);if(i>=0)return CUSTOM_PALETTE[i%CUSTOM_PALETTE.length];return 'var(--dim)';}
+const WORK=['주간','야간','비번','휴무','훈련','보은연수'];
+// 관공서 공휴일 (2025~2028). 노동절·제헌절은 2026년부터 공휴일. 설·추석은 일요일/공휴일과 겹칠 때만 대체공휴일(토요일 겹침은 대체 없음).
+const HOLIDAYS={
+  '2025-01-01':'신정','2025-01-27':'임시공휴일','2025-01-28':'설날연휴','2025-01-29':'설날','2025-01-30':'설날연휴','2025-03-01':'삼일절','2025-03-03':'대체공휴일(삼일절)','2025-05-05':'어린이날·부처님오신날','2025-05-06':'대체공휴일','2025-06-03':'대통령선거','2025-06-06':'현충일','2025-08-15':'광복절','2025-10-03':'개천절','2025-10-05':'추석연휴','2025-10-06':'추석','2025-10-07':'추석연휴','2025-10-08':'대체공휴일(추석)','2025-10-09':'한글날','2025-12-25':'성탄절',
+  '2026-01-01':'신정','2026-02-16':'설날연휴','2026-02-17':'설날','2026-02-18':'설날연휴','2026-03-01':'삼일절','2026-03-02':'대체공휴일(삼일절)','2026-05-01':'노동절','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일(부처님오신날)','2026-06-03':'지방선거','2026-06-06':'현충일','2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'대체공휴일(광복절)','2026-09-24':'추석연휴','2026-09-25':'추석','2026-09-26':'추석연휴','2026-10-03':'개천절','2026-10-05':'대체공휴일(개천절)','2026-10-09':'한글날','2026-12-25':'성탄절',
+  '2027-01-01':'신정','2027-02-06':'설날연휴','2027-02-07':'설날','2027-02-08':'설날연휴','2027-02-09':'대체공휴일(설날)','2027-03-01':'삼일절','2027-05-01':'노동절','2027-05-03':'대체공휴일(노동절)','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-07-17':'제헌절','2027-07-19':'대체공휴일(제헌절)','2027-08-15':'광복절','2027-08-16':'대체공휴일(광복절)','2027-09-14':'추석연휴','2027-09-15':'추석','2027-09-16':'추석연휴','2027-10-03':'개천절','2027-10-04':'대체공휴일(개천절)','2027-10-09':'한글날','2027-10-11':'대체공휴일(한글날)','2027-12-25':'성탄절','2027-12-27':'대체공휴일(성탄절)',
+  '2028-01-01':'신정','2028-01-26':'설날연휴','2028-01-27':'설날','2028-01-28':'설날연휴','2028-03-01':'삼일절','2028-04-12':'국회의원선거','2028-05-01':'노동절','2028-05-02':'부처님오신날','2028-05-05':'어린이날','2028-06-06':'현충일','2028-07-17':'제헌절','2028-08-15':'광복절','2028-10-02':'추석연휴','2028-10-03':'추석·개천절','2028-10-04':'추석연휴','2028-10-05':'대체공휴일(개천절)','2028-10-09':'한글날','2028-12-25':'성탄절'};
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=(y,m,d)=>`${y}-${pad(m)}-${pad(d)}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return{y,m,d};};
+const epoch=s=>{const{y,m,d}=parse(s);return Math.floor(Date.UTC(y,m-1,d)/864e5);};
+const diffDays=(a,b)=>epoch(b)-epoch(a);
+const addDays=(s,n)=>{const d=new Date(epoch(s)*864e5+n*864e5);return ymd(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());};
+const daysInMonth=(y,m)=>new Date(y,m,0).getDate();
+const dow=(y,m,d)=>new Date(y,m-1,d).getDay();
+const todayStr=()=>{const t=new Date();return ymd(t.getFullYear(),t.getMonth()+1,t.getDate());};
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+const inRange=(ds,a,b)=>a&&b&&epoch(ds)>=epoch(a)&&epoch(ds)<=epoch(b);
+const monthsBetween=(a,b)=>{const A=parse(a),B=parse(b);return (B.y-A.y)*12+(B.m-A.m)+1;};
+
+function rankInfo(enlist,year,month,p){const e=parse(enlist);const sm=(year-e.y)*12+(month-e.m)+1;if(sm<1)return null;let rank,hobong;if(sm<=2){rank='이병';hobong=sm;}else if(sm<=8){rank='일병';hobong=sm-2;}else if(sm<=14){rank='상병';hobong=sm-8;}else{rank='병장';hobong=sm-14;}return{rank,hobong,serviceMonth:sm,salary:salaryFor(p,year,rank)};}
+function cycleStatus(r,ds){const len=r.cycle.length;if(!len)return null;const i=((diffDays(r.anchor,ds)%len)+len)%len;return r.cycle[i];}
+// 수동 지정을 뺀 기본 상태: 복무기간 → 훈련소 → 보은연수 → 루틴
+function baseStatus(state,ds){const p=state.profile;if(epoch(ds)<epoch(p.enlist)||epoch(ds)>epoch(p.discharge))return null;if(inRange(ds,p.trainStart,p.trainEnd))return '훈련';if(inRange(ds,p.boeunStart,p.boeunEnd))return '보은연수';return cycleStatus(state.routine,ds);}
+function dayStatus(state,ds){if(state.overrides[ds])return state.overrides[ds];return baseStatus(state,ds);}
+// 체육행사는 "표시"만: 식비·교통비·휴무 계산은 그날 원래 근무(비번·주간·휴무 등) 기준 → 추가 지급 없음
+function payStatus(state,ds){const st=dayStatus(state,ds);if(st!=='체육행사')return st;return (state.eventBase||{})[ds]||baseStatus(state,ds);}
+
+// 초과병가(누적 30일 초과분) — 날짜 → 미지급 일수(1 또는 0.5). 반일 병가도 누적에 포함
+function excessSick(state){const SICK=['병가','오전병가','오후병가'];const ds=Object.keys(state.overrides).filter(d=>SICK.includes(state.overrides[d])).sort((a,b)=>epoch(a)-epoch(b));const map=new Map();let cum=0;ds.forEach(d=>{const w=state.overrides[d]==='병가'?1:0.5;const before=cum;cum+=w;if(cum>SICK_PAY_LIMIT)map.set(d,cum-Math.max(before,SICK_PAY_LIMIT));});return map;}
+
+// 급여기간(payStartDay) 계산
+function payPeriod(payStartDay,anchor){const {y,m,d}=parse(anchor);let sy=y,sm=m;if(payStartDay>1&&d<payStartDay){sm=m-1;if(sm<1){sm=12;sy--;}}const sd=Math.min(payStartDay,daysInMonth(sy,sm));const start=ymd(sy,sm,sd);let nm=sm+1,ny=sy;if(nm>12){nm=1;ny++;}const end=addDays(ymd(ny,nm,Math.min(payStartDay,daysInMonth(ny,nm))),-1);return {start,end};}
+
+// 기간 급여 계산 (일별 합산: 계급변경·월경계·초과병가 모두 반영)
+function calcPeriod(state,start,end){
+  const p=state.profile,exc=excessSick(state),carry=!!state.routine.carryNightOff;let base=0,meal=0,transit=0,inSvc=0,mealDays=0,transitDays=0,excDays=0,carryIn=0,carryOut=0;const days=[];
+  // 월말 야간 → 다음달 1일 비번: 그 비번의 식비·교통비를 야간이 있는 달로 귀속(설정 ON일 때)
+  const isCarryDay=ds=>{if(!carry)return false;const pr=addDays(ds,-1);return parse(pr).m!==parse(ds).m&&payStatus(state,ds)==='비번'&&payStatus(state,pr)==='야간';};
+  for(let cur=start;epoch(cur)<=epoch(end);cur=addDays(cur,1)){
+    const {y,m}=parse(cur);const svc=epoch(cur)>=epoch(p.enlist)&&epoch(cur)<=epoch(p.discharge);
+    const ri=rankInfo(p.enlist,y,m,p),dim=daysInMonth(y,m),st=dayStatus(state,cur),ps=payStatus(state,cur);let c=ps?contrib(ps,state.routine.nightAs2):{m:0,t:0};
+    const out=isCarryDay(cur)&&(c.m>0||c.t>0);if(out){c={m:0,t:0};carryOut++;}
+    const exF=exc.get(cur)||0;const db=(svc&&ri)?ri.salary/dim*(1-exF):0;
+    if(svc)inSvc++; excDays+=exF;
+    const mealRate=mealRateFor(p,y);
+    base+=db; meal+=c.m*mealRate; transit+=c.t*p.transitCost; mealDays+=c.m; transitDays+=c.t;
+    days.push({ds:cur,d:parse(cur).d,y,m,st,c,svc,carried:out,daily:db+c.m*mealRate+c.t*p.transitCost});
+  }
+  const nx=addDays(end,1);
+  if(isCarryDay(nx)){const c=contrib('비번',state.routine.nightAs2);const rate=mealRateFor(p,parse(end).y);meal+=c.m*rate;transit+=c.t*p.transitCost;mealDays+=c.m;transitDays+=c.t;if(c.m>0||c.t>0)carryIn++;}
+  base=Math.round(base);
+  return {start,end,base,meal:Math.round(meal),transit:Math.round(transit),inSvc,mealDays,transitDays,excDays,carryIn,carryOut,total:Math.round(base)+Math.round(meal)+Math.round(transit),days};
+}
+
+function tally(state){const e=parse(state.profile.enlist);const y1End=ymd(e.y+1,e.m,e.d);let l1=0,l2=0,sick=0;const custom={};state.profile.customLeaves.forEach(c=>custom[c.name]=0);for(const[ds,st] of Object.entries(state.overrides)){const half=(st==='오전반가'||st==='오후반가');if(st==='연가'||half){const v=half?0.5:1;if(epoch(ds)<epoch(y1End))l1+=v;else l2+=v;}else if(st==='병가')sick++;else if(st==='오전병가'||st==='오후병가')sick+=0.5;else if(custom[st]!==undefined)custom[st]++;}return{l1,l2,sick,custom};}
+// 복무기간 = 1년 9개월(21개월). 소집해제일 = 소집일 + 21개월 - 1일
+function addMonths(s,n){const{y,m,d}=parse(s);let nm=m+n,ny=y+Math.floor((nm-1)/12);nm=((nm-1)%12)+1;return ymd(ny,nm,Math.min(d,daysInMonth(ny,nm)));}
+const computeDischarge=enlist=>addDays(addMonths(enlist,21),-1);
+// 그 달 휴무 한도 = (복무 중·훈련소 밖인 날 기준) 주말 + 평일 공휴일 + 추가휴무. 대휴는 한도와 별개.
+function monthRestInfo(state,y,m){const p=state.profile,dim=daysInMonth(y,m);let we=0,hol=0,used=0,svc=0;
+  for(let d=1;d<=dim;d++){const ds=ymd(y,m,d);if(epoch(ds)<epoch(p.enlist)||epoch(ds)>epoch(p.discharge)||inRange(ds,p.trainStart,p.trainEnd))continue;svc++;const w=dow(y,m,d);if(w===0||w===6)we++;else if(HOLIDAYS[ds])hol++;if(payStatus(state,ds)==='휴무')used++;}
+  const extra=(state.extraRest||{})[y+'-'+m]||0;return{we,hol,extra,cap:we+hol+extra,used,left:we+hol+extra-used,full:svc===dim,any:svc>0};}
+// 휴가 한도 검증: ds를 st로 바꿀 때 한도 초과 여부
+function validatePlace(state,ds,st){const p=state.profile;const tmp={...state.overrides};delete tmp[ds];const lv=tally({...state,overrides:tmp});const e=parse(p.enlist),y1End=ymd(e.y+1,e.m,e.d),isY1=epoch(ds)<epoch(y1End);
+  if(st==='연가'||st==='오전반가'||st==='오후반가'){const add=st==='연가'?1:0.5;if(isY1){if(lv.l1+add>p.leave1)return{ok:false,msg:'더 이상 쓸 1년차 연가가 없습니다'};}else{if(lv.l2+add>p.leave2)return{ok:false,msg:'더 이상 쓸 2년차 연가가 없습니다'};}}
+  else if(st==='병가'||st==='오전병가'||st==='오후병가'){const add=st==='병가'?1:0.5;if(lv.sick+add>p.sick)return{ok:false,msg:'더 이상 쓸 병가가 없습니다'};}
+  else{const cl=p.customLeaves.find(c=>c.name===st);if(cl){if(cl.days<=0)return{ok:false,msg:noneMsg(st)};if((lv.custom[st]||0)+1>cl.days)return{ok:false,msg:`더 이상 쓸 ${st}가 없습니다`};}}
+  return{ok:true};}
+const noneMsg=st=>st==='대휴'?'받은 대휴가 없습니다.\n체육행사 등으로 대휴를 받았다면 홈 화면 → 대휴 → [받은 대휴 +]를 눌러주세요.':`받은 ${st}가 없습니다. 만약 받았다면, 설정 탭에 입력해주세요`;
+
+// 범위 추가 시 한도 검증(배치)
+function validateBatch(state,dates,st){const p=state.profile;const ov={...state.overrides};dates.forEach(d=>ov[d]=st);const lv=tally({...state,overrides:ov});
+  if(st==='연가'||st==='오전반가'||st==='오후반가'){if(lv.l1>p.leave1)return{ok:false,msg:'1년차 연가 한도를 초과합니다'};if(lv.l2>p.leave2)return{ok:false,msg:'2년차 연가 한도를 초과합니다'};}
+  else if(st==='병가'||st==='오전병가'||st==='오후병가'){if(lv.sick>p.sick)return{ok:false,msg:'병가 한도를 초과합니다'};}
+  else{const cl=p.customLeaves.find(c=>c.name===st);if(cl){if(cl.days<=0)return{ok:false,msg:noneMsg(st)};if((lv.custom[st]||0)>cl.days)return{ok:false,msg:`${st} 한도를 초과합니다`};}}
+  return{ok:true};}
+// 연속 같은 종류 묶기
+function groupRuns(list){const runs=[];for(const[d,st] of list){const last=runs[runs.length-1];if(last&&last.st===st&&epoch(d)===epoch(last.end)+1){last.end=d;last.n++;}else runs.push({start:d,end:d,st,n:1});}return runs;}
+// 공익인간 백업 파서 (COUNT: 분, 480=1일)
+const GONGIK_MAP={'대휴':'대휴','대체휴무':'대휴','대체휴일':'대휴','병가':'병가','연가':'연가','특별휴가':'특별휴가','청원휴가':'청원휴가','공가':'공가','오전반가':'오전반가','오후반가':'오후반가','오전병가':'오전병가','오후병가':'오후병가','교육':'보은연수','보은':'보은연수','보은연수':'보은연수','훈련':'훈련','훈련소':'훈련'};
+function parseGongik(obj){const vac=(obj&&obj.data&&Array.isArray(obj.data.vacations))?obj.data.vacations:null;if(!vac)return null;
+  const ov={},memos={};let imported=0;const skipped=[];const HALF=['오전반가','오후반가','오전병가','오후병가'];const boeun=[],train=[];
+  for(const v of vac){const type=GONGIK_MAP[v.TYPE];if(!type){skipped.push(v.TYPE);continue;}const days=Math.max(1,Math.round((Number(v.COUNT)||480)/480));
+    const dates=HALF.includes(type)?[v.DATE]:Array.from({length:days},(_,i)=>addDays(v.DATE,i));
+    if(type==='보은연수'){boeun.push(...dates);imported+=dates.length;continue;}
+    if(type==='훈련'){train.push(...dates);imported+=dates.length;continue;}
+    dates.forEach(d=>{ov[d]=type;if(v.NAME)memos[d]=v.NAME;});imported+=dates.length;}
+  const rng=a=>a.length?{start:a.reduce((x,y)=>epoch(x)<epoch(y)?x:y),end:a.reduce((x,y)=>epoch(x)>epoch(y)?x:y)}:null;
+  return{ov,memos,boeun:rng(boeun),train:rng(train),imported,skipped:[...new Set(skipped)]};}
+
+// 군적금
+function computeSavings(sv){const amts=sv.roundAmounts||[];const N=amts.length;const principal=amts.reduce((a,b)=>a+(Number(b)||0),0);const r=(Number(sv.rate)||0)/1200;let interest=0;amts.forEach((a,j)=>{interest+=(Number(a)||0)*r*(N-j);});const matching=sv.matching?principal:0;return{N,principal,interest:Math.round(interest),matching,total:Math.round(principal+interest+matching)};}
+
+const DEFAULT_STATE={
+  profile:{place:'복무지 미설정',enlist:todayStr(),discharge:computeDischarge(todayStr()),mealCost:9000,mealCost2025:7000,mealCost2027:0,transitCost:3300,payStartDay:1,leave1:15,leave2:13,sick:30,trainStart:'',trainEnd:'',boeunStart:'',boeunEnd:'',salaryTable:{},customLeaves:[{name:'특별휴가',days:0,memo:''},{name:'청원휴가',days:0,memo:''},{name:'공가',days:0,memo:''},{name:'대휴',days:0,memo:''}]},
+  routine:{pattern:'3교대',cycle:[...PRESETS['3교대']],anchor:todayStr(),nightAs2:true,carryNightOff:false},
+  settings:{pctDecimals:7,pctRealtime:true,installDismissed:false},
+  savings:{firstDate:todayStr(),maturityDate:computeDischarge(todayStr()),rate:5.0,monthly:550000,matching:true,roundAmounts:Array(22).fill(550000)},
+  overrides:{},memos:{},extraRest:{},autoOff:{},eventBase:{},onboarded:false,
+};
+const KEY='gongik_shift_v04';
+const FIXED_LEAVES=['특별휴가','청원휴가','공가','대휴'];
+function normalizeLeaves(cl){return FIXED_LEAVES.map(n=>{const f=(cl||[]).find(c=>c.name===n);return f?{name:n,days:Number(f.days)||0,memo:f.memo||''}:{name:n,days:0,memo:''};});}
+function mergeState(p){const m={...DEFAULT_STATE,...p,profile:{...DEFAULT_STATE.profile,...(p.profile||{})},routine:{...DEFAULT_STATE.routine,...(p.routine||{})},settings:{...DEFAULT_STATE.settings,...(p.settings||{})},savings:{...DEFAULT_STATE.savings,...(p.savings||{})},overrides:p.overrides||{},memos:p.memos||{},extraRest:p.extraRest||{},autoOff:p.autoOff||{},eventBase:p.eventBase||{},onboarded:p.onboarded!==undefined?p.onboarded:true};m.profile.customLeaves=normalizeLeaves(m.profile.customLeaves);if(!m.profile.salaryTable)m.profile.salaryTable={};return m;}
+// 이 앱 백업 파일인지 확인 (다른 파일로 덮어써서 데이터 날리는 것 방지)
+const isOurBackup=o=>!!(o&&typeof o==='object'&&o.profile&&typeof o.profile==='object'&&o.profile.enlist&&o.overrides&&typeof o.overrides==='object'&&o.routine);
+const load=()=>{try{const r=localStorage.getItem(KEY);if(r)return mergeState(JSON.parse(r));}catch(e){}return null;};
+const persist=s=>{try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}};
+
+/* ===== 모바일 뒤로가기: 열린 창 → 하위 화면 → 탭 순서로 닫기 (앱이 꺼지지 않게) ===== */
+const BACK=[];let guardOn=false;
+function armGuard(){if(guardOn)return;try{history.pushState({yn:1},'');guardOn=true;}catch(e){}}
+window.addEventListener('popstate',()=>{guardOn=false;const h=BACK.pop();if(h){h.fn();if(BACK.length)armGuard();}else{try{history.back();}catch(e){}}});
+function useBackClose(fn){const r=useRef(fn);r.current=fn;useEffect(()=>{const h={fn:()=>r.current()};BACK.push(h);armGuard();return()=>{const i=BACK.indexOf(h);if(i>=0)BACK.splice(i,1);};},[]);}
+function BackTo({onBack}){useBackClose(onBack);return null;}
+
+/* ===== 아래에서 올라오는 창: 끌어내려 닫기 · ✕ · 바깥 탭 · 뒤로가기 ===== */
+function Sheet({onClose,title,right,z,children}){
+  useBackClose(onClose);
+  const ref=useRef(null),cl=useRef(onClose);cl.current=onClose;
+  useEffect(()=>{
+    const de=document.documentElement,bd=document.body,po=bd.style.overflow,pb=de.style.overscrollBehaviorY;bd.style.overflow='hidden';de.style.overscrollBehaviorY='none';
+    const el=ref.current;let y0=null,dy=0;
+    const st=e=>{if(el.scrollTop>2||(e.target.closest&&e.target.closest('input,select,textarea')))return;y0=e.touches[0].clientY;dy=0;el.style.transition='none';};
+    const mv=e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>0){el.style.transform='translateY('+dy+'px)';if(e.cancelable)e.preventDefault();}else el.style.transform='';};
+    const en=()=>{if(y0===null)return;y0=null;el.style.transition='transform .22s ease';if(dy>90){el.style.transform='translateY(110%)';setTimeout(()=>cl.current(),170);}else el.style.transform='';};
+    el.addEventListener('touchstart',st,{passive:true});el.addEventListener('touchmove',mv,{passive:false});el.addEventListener('touchend',en);el.addEventListener('touchcancel',en);
+    return()=>{bd.style.overflow=po;de.style.overscrollBehaviorY=pb;el.removeEventListener('touchstart',st);el.removeEventListener('touchmove',mv);el.removeEventListener('touchend',en);el.removeEventListener('touchcancel',en);};
+  },[]);
+  return <div className="modal-bg" style={z?{zIndex:z}:undefined} onClick={()=>cl.current()}><div ref={ref} className="modal" onClick={e=>e.stopPropagation()}>
+    <div className="grip"/>
+    <div className="sheet-head"><b className="sheet-title">{title}</b><div className="row" style={{gap:8}}>{right}<button className="sheet-x" aria-label="닫기" onClick={()=>cl.current()}>✕</button></div></div>
+    {children}</div></div>;
+}
+
+/* ===== 앱 설치(PWA) ===== */
+let deferredPrompt=null;const installSubs=new Set();const notifyInstall=()=>installSubs.forEach(f=>f());
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;notifyInstall();});
+window.addEventListener('appinstalled',()=>{deferredPrompt=null;notifyInstall();});
+const UA=navigator.userAgent;
+const ENV={ios:/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android:/Android/i.test(UA),inapp:/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp|; wv\)/i.test(UA),samsung:/SamsungBrowser/i.test(UA),file:location.protocol==='file:'};
+const isStandalone=()=>(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+function useInstall(){const [,f]=useState(0);
+  useEffect(()=>{const fn=()=>f(x=>x+1);installSubs.add(fn);const mq=window.matchMedia&&window.matchMedia('(display-mode: standalone)');if(mq&&mq.addEventListener)mq.addEventListener('change',fn);return()=>{installSubs.delete(fn);if(mq&&mq.removeEventListener)mq.removeEventListener('change',fn);};},[]);
+  return{can:!!deferredPrompt,installed:isStandalone(),prompt:async()=>{const d=deferredPrompt;if(!d)return null;d.prompt();let r=null;try{r=await d.userChoice;}catch(e){}deferredPrompt=null;notifyInstall();return r&&r.outcome;}};}
+function InstallGuide({inst}){
+  if(inst.installed)return <div className="note">✅ 앱으로 설치돼서 실행 중이에요. 인터넷이 없어도 열려요.</div>;
+  if(ENV.file)return <div className="note">지금은 파일로 열어서 설치가 안 돼요. 공유 링크(github.io 주소)로 열면 설치할 수 있어요.</div>;
+  if(ENV.inapp)return <div className="note"><b>카톡 같은 앱 안의 브라우저에서는 설치가 안 돼요.</b><br/>오른쪽 위 <b>⋮ 또는 ···</b> 메뉴 → <b>다른 브라우저로 열기</b>로 {ENV.ios?'사파리':'크롬'}에서 연 다음 다시 설치하세요.</div>;
+  if(ENV.ios)return <div className="note"><b>아이폰 · 사파리</b><br/>① 아래쪽 <b>공유 버튼(네모에 위 화살표)</b> → ② <b>홈 화면에 추가</b> → ③ 오른쪽 위 <b>추가</b><br/>※ 사파리에서 열어야 돼요. 다른 브라우저면 사파리로 열어주세요.</div>;
+  if(inst.can)return <button className="btn" onClick={inst.prompt}>📲 앱 설치하기</button>;
+  return <div className="note"><b>{ENV.samsung?'삼성 인터넷':'크롬'}</b>: 메뉴(⋮ 또는 ≡)에서 <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누르세요.<br/>PC 크롬·엣지는 주소창 오른쪽의 <b>설치 아이콘</b>을 누르면 돼요.</div>;
+}
+function InstallBanner({state,setState}){
+  const inst=useInstall();const [guide,setGuide]=useState(false);
+  if(inst.installed||ENV.file||state.settings.installDismissed)return null;
+  if(!(inst.can||ENV.ios||ENV.android||ENV.inapp))return null;
+  const dismiss=()=>setState({...state,settings:{...state.settings,installDismissed:true}});
+  return <div className="card" style={{border:'1px solid #2b4a75'}}>
+    <div className="row" style={{alignItems:'flex-start'}}><img src="icon.png" alt="" style={{width:42,height:42,borderRadius:10,flexShrink:0}}/><div style={{flex:1}}><b>앱으로 설치하기</b><div className="note">홈 화면에 깔면 앱처럼 열리고 인터넷 없어도 써져요. (나중에 설정 → 앱 설치에서도 가능)</div></div><button className="sheet-x" aria-label="배너 닫기" onClick={dismiss}>✕</button></div>
+    <button className="btn btn-sm" style={{marginTop:12}} onClick={()=>{if(inst.can)inst.prompt();else setGuide(true);}}>{inst.can?'📲 설치':'설치 방법 보기'}</button>
+    {guide&&<Sheet title="앱으로 설치하기" onClose={()=>setGuide(false)}><InstallGuide inst={inst}/></Sheet>}
+  </div>;
+}
+
+/* ===== 대시보드 ===== */
+// 실시간 복무율 — 이 부분만 따로 갱신(대시보드 전체를 초당 16번 다시 그리지 않도록)
+function LivePct({enlist,discharge,decimals,realtime,remD}){
+  const [,force]=useState(0);
+  useEffect(()=>{if(!realtime)return;const id=setInterval(()=>force(x=>x+1),60);return()=>clearInterval(id);},[realtime]);
+  const E=parse(enlist),D=parse(discharge);const e0=new Date(E.y,E.m-1,E.d).getTime(),e1=new Date(D.y,D.m-1,D.d+1).getTime();
+  const pct=Math.min(Math.max((Date.now()-e0)/(e1-e0)*100,0),100);
+  return <><div className="progress"><div style={{width:pct+'%'}}/></div>
+    <div className="row" style={{justifyContent:'space-between'}}><b style={{fontSize:20}}>D-{remD}</b><span className="muted" style={{fontVariantNumeric:'tabular-nums'}}>{pct.toFixed(decimals)}%</span></div></>;
+}
+function Dashboard({state,setState,setTab,setPeriodAnchor}){
+  const [manage,setManage]=useState(null);
+  const t=todayStr(),p=state.profile;
+  const totalD=diffDays(p.enlist,p.discharge)+1,curD=Math.min(Math.max(diffDays(p.enlist,t)+1,0),totalD),remD=totalD-curD;
+  const tp=parse(t),ri=rankInfo(p.enlist,tp.y,tp.m,p);
+  const per={start:ymd(tp.y,tp.m,1),end:ymd(tp.y,tp.m,daysInMonth(tp.y,tp.m))},m=calcPeriod(state,per.start,per.end),lv=tally(state);
+  return (
+    <div className="screen"><h1 className="title">Dashboard</h1>
+      <InstallBanner state={state} setState={setState}/>
+      <div className="card">
+        <div className="row" style={{marginBottom:9}}><span className="dim">📍</span><b>{p.place}</b></div>
+        <div className="row" style={{marginBottom:9}}><span className="dim">👤</span><b>{ri?`${ri.rank} ${ri.hobong}호봉`:'-'}</b><span className="muted">·</span><span>{ri?won(ri.salary)+'원':'-'}</span></div>
+        <div className="row"><span className="dim">📅</span><span className="muted">{p.enlist} ~ {p.discharge}</span></div>
+        <LivePct enlist={p.enlist} discharge={p.discharge} decimals={state.settings.pctDecimals} realtime={state.settings.pctRealtime} remD={remD}/>
+        <div className="stat3" style={{marginTop:14}}><div><div className="k">총 근무일</div><div className="n">{totalD}</div></div><div><div className="k">현재 근무일</div><div className="n">{curD}</div></div><div><div className="k">남은 근무일</div><div className="n">{remD}</div></div></div>
+      </div>
+      <div className="card" onClick={()=>{setPeriodAnchor(t);setTab('cal');}} style={{cursor:'pointer'}}>
+        <div className="muted" style={{textAlign:'center',fontSize:14}}>{per.start.replace(/-/g,'.')} ~ {per.end.replace(/-/g,'.')}</div>
+        <div style={{textAlign:'center',fontSize:33,fontWeight:800,margin:'8px 0 8px'}}>{won(m.total)} <span style={{fontSize:18}} className="muted">KRW</span></div>
+        <div className="stat3"><div><div className="k">기본급</div><div className="n" style={{fontSize:15}}>{won(m.base)}</div></div><div><div className="k">식비</div><div className="n" style={{fontSize:15}}>{won(m.meal)}</div></div><div><div className="k">교통비</div><div className="n" style={{fontSize:15}}>{won(m.transit)}</div></div></div>
+        <div className="note" style={{textAlign:'center',marginTop:10}}>탭하면 달력·상세계산 →</div>
+      </div>
+      <div className="card">
+        <div className="sec-lab">휴가 현황 <span className="dim" style={{fontWeight:500}}>· 탭하면 사용내역 관리</span></div>
+        <LvRow c="var(--leave)" name="1년차 연가" rem={p.leave1-lv.l1} total={p.leave1} onClick={()=>setManage({key:'연가',title:'연가'})}/>
+        <LvRow c="var(--leave)" name="2년차 연가" rem={p.leave2-lv.l2} total={p.leave2} onClick={()=>setManage({key:'연가',title:'연가'})}/>
+        <LvRow c="var(--sick)" name="병가" rem={p.sick-lv.sick} total={p.sick} onClick={()=>setManage({key:'병가',title:'병가'})}/>
+        {p.customLeaves.map(cl=><LvRow key={cl.name} c={colorOf(state,cl.name)} name={cl.name} rem={cl.days>0?cl.days-lv.custom[cl.name]:null} total={cl.days} used={lv.custom[cl.name]} memo={cl.memo} onClick={()=>setManage({key:cl.name,title:cl.name})}/>)}
+      </div>
+      {manage && <LeaveManageModal state={state} setState={setState} leaveKey={manage.key} title={manage.title} onClose={()=>setManage(null)}/>}
+    </div>
+  );
+}
+function LvRow({c,name,rem,total,used,memo,onClick}){return <div className="leave-item" onClick={onClick}><div className="leave-ic" style={{background:c+'22',color:c}}>{name[0]}</div><div style={{flex:1}}><b>{name}</b>{memo?<div className="note">{memo}</div>:null}</div><div style={{textAlign:'right'}}>{rem!==null?<div style={{fontWeight:800,fontSize:18}}>{rem} <span className="muted" style={{fontSize:14}}>/ {total}일</span></div>:<div style={{fontWeight:800,fontSize:18}}>{used||0}<span className="muted" style={{fontSize:14}}>일 사용</span></div>}</div></div>;}
+
+function RangePicker({onConfirm,onClose,initial}){
+  const t=initial||todayStr();
+  const [pa,setPa]=useState({y:parse(t).y,m:parse(t).m});
+  const [start,setStart]=useState(null),[end,setEnd]=useState(null);
+  const nav=dl=>{let nm=pa.m+dl,ny=pa.y;if(nm<1){nm=12;ny--;}if(nm>12){nm=1;ny++;}setPa({y:ny,m:nm});};
+  const pickDay=ds=>{if(!start||(start&&end)){setStart(ds);setEnd(null);}else{if(epoch(ds)<epoch(start)){setEnd(start);setStart(ds);}else setEnd(ds);}};
+  const inSel=ds=>{if(start&&!end)return ds===start;if(start&&end)return epoch(ds)>=epoch(start)&&epoch(ds)<=epoch(end);return false;};
+  const dim=daysInMonth(pa.y,pa.m),fd=dow(pa.y,pa.m,1);const cells=[];for(let i=0;i<fd;i++)cells.push(null);for(let d=1;d<=dim;d++)cells.push(d);
+  const label=start?(end&&end!==start?`${start} ~ ${end}`:start):'날짜를 선택하세요';
+  // 날짜 하나만 고르고 창을 닫으면 그 하루로 적용
+  const close=()=>{if(start)onConfirm(start,end||start);else onClose();};
+  return <Sheet title="일정 선택" z={110} onClose={close}>
+    <div className="row" style={{justifyContent:'space-between',margin:'8px 0 12px'}}><button className="btn btn-ghost" style={{width:44,padding:8}} onClick={()=>nav(-1)}>‹</button><b style={{fontSize:17}}>{pa.y}년 {pa.m}월</b><button className="btn btn-ghost" style={{width:44,padding:8}} onClick={()=>nav(1)}>›</button></div>
+    <div className="cal-grid">{['일','월','화','수','목','금','토'].map(w=><div key={w} className="cal-dow">{w}</div>)}</div>
+    <div className="cal-grid" style={{marginTop:4}}>{cells.map((d,i)=>{if(!d)return <div key={i}/>;const ds=ymd(pa.y,pa.m,d);const sel=inSel(ds),isEnd=ds===start||ds===end;return <div key={i} onClick={()=>pickDay(ds)} style={{aspectRatio:'1',borderRadius:isEnd?'12px':'8px',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontWeight:700,fontSize:14,background:sel?(isEnd?'var(--blue)':'#1e3a5f'):'transparent',color:sel?'#fff':(HOLIDAYS[ds]?'var(--holiday)':'var(--txt)')}}>{d}</div>;})}</div>
+    <div className="row" style={{justifyContent:'space-between',marginTop:16}}><span className="muted" style={{fontSize:14}}>{label}</span><button className="btn" style={{width:'auto',padding:'12px 22px',opacity:start?1:.4}} onClick={()=>start&&onConfirm(start,end||start)}>선택 완료</button></div>
+  </Sheet>;
+}
+
+function LeaveManageModal({state,setState,leaveKey,title,onClose}){
+  const isY=leaveKey==='연가',isSick=leaveKey==='병가';
+  const keySet=isY?['연가','오전반가','오후반가']:(isSick?['병가','오전병가','오후병가']:[leaveKey]);
+  const [range,setRange]=useState(null);const [pick,setPick]=useState(false);const [sub,setSub]=useState(leaveKey);const [memo,setMemo]=useState('');const [desc,setDesc]=useState(true);
+  const e=parse(state.profile.enlist),y1End=ymd(e.y+1,e.m,e.d);
+  const HALF=['오전반가','오후반가','오전병가','오후병가'];
+  const list=Object.entries(state.overrides).filter(([d,st])=>keySet.includes(st)).sort((a,b)=>epoch(a[0])-epoch(b[0]));
+  const runs=groupRuns(list);
+  const subOpts=isY?[['연가','종일 (1일)'],['오전반가','오전반가 (0.5·식비X)'],['오후반가','오후반가 (0.5·식비O)']]:(isSick?[['병가','종일 (1일)'],['오전병가','오전병가 (0.5·식비X)'],['오후병가','오후병가 (0.5·식비O)']]:null);
+  const add=()=>{if(!range){alert('날짜를 선택하세요');return;}const st=(isY||isSick)?sub:leaveKey;const dates=[];if(HALF.includes(st))dates.push(range.start);else for(let d=range.start;epoch(d)<=epoch(range.end);d=addDays(d,1))dates.push(d);const v=validateBatch(state,dates,st);if(!v.ok){alert(v.msg);return;}const ov={...state.overrides},mm={...state.memos};dates.forEach(d=>{ov[d]=st;if(memo.trim())mm[d]=memo.trim();});setState({...state,overrides:ov,memos:mm});setRange(null);setMemo('');};
+  const rmRun=r=>{const ov={...state.overrides},mm={...state.memos};for(let d=r.start;epoch(d)<=epoch(r.end);d=addDays(d,1)){delete ov[d];delete mm[d];}setState({...state,overrides:ov,memos:mm});};
+  const setMemoRun=(r,val)=>{const mm={...state.memos};for(let d=r.start;epoch(d)<=epoch(r.end);d=addDays(d,1)){if(val.trim())mm[d]=val;else delete mm[d];}setState({...state,memos:mm});};
+  const cl=state.profile.customLeaves.find(c=>c.name===leaveKey);
+  const setGranted=n=>setState({...state,profile:{...state.profile,customLeaves:state.profile.customLeaves.map(c=>c.name===leaveKey?{...c,days:Math.max(0,n)}:c)}});
+  return <Sheet title={title+' 사용내역'} onClose={onClose} right={runs.length>0&&<button className="mini" onClick={()=>setDesc(!desc)}>{desc?'최신순 ▼':'오래된순 ▲'}</button>}>
+    {cl&&<div className="card" style={{marginTop:14,marginBottom:0,background:'var(--card2)'}}><div className="row" style={{justifyContent:'space-between'}}><div style={{flex:1}}><b>받은 {leaveKey}</b><div className="note">{leaveKey==='대휴'?'체육행사 등으로 대휴를 받을 때마다 + (식비·교통비 없음, 월 휴무 한도와 별개)':'받은 일수만큼 달력에 입력 가능'}</div></div><div className="row" style={{gap:8}}><button className="mini" onClick={()=>setGranted(cl.days-1)}>−</button><b style={{minWidth:30,textAlign:'center',fontSize:18}}>{cl.days}</b><button className="mini" onClick={()=>setGranted(cl.days+1)}>＋</button></div></div></div>}
+    <div className="card" style={{marginTop:14,background:'var(--card2)'}}><div className="sec-lab">날짜 추가</div>
+      <label className="fld"><span className="lab">날짜 / 기간</span><button className="btn btn-ghost btn-sm" style={{textAlign:'left'}} onClick={()=>setPick(true)}>{range?(range.end!==range.start?`${range.start} ~ ${range.end}`:range.start):'📅 날짜 선택 (탭)'}</button></label>
+      {subOpts&&<label className="fld"><span className="lab">종류</span><select value={sub} onChange={ev=>setSub(ev.target.value)}>{subOpts.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>}
+      <label className="fld"><span className="lab">메모(사유)</span><input value={memo} onChange={ev=>setMemo(ev.target.value)} placeholder="예: 가족 행사"/></label>
+      <button className="btn btn-sm" onClick={add}>+ 추가</button></div>
+    {runs.length===0&&<div className="note" style={{padding:'8px 2px'}}>아직 사용내역이 없음.</div>}
+    {(desc?[...runs].reverse():runs).map((r,i)=>{const yr=isY?(epoch(r.start)<epoch(y1End)?'1년차':'2년차'):null;const c=colorOf(state,r.st);const single=r.start===r.end;const dayLabel=HALF.includes(r.st)&&single?'0.5일':r.n+'일';return <div key={i} className="used-row"><div style={{flex:1}}><div className="row" style={{gap:6,flexWrap:'wrap'}}><b style={{fontSize:14}}>{single?r.start:`${r.start} ~ ${r.end}`}</b><span className="tag2" style={{background:c+'26',color:c}}>{r.st}</span><span className="muted" style={{fontSize:12}}>{dayLabel}</span>{yr&&<span className="muted" style={{fontSize:11}}>{yr}</span>}</div><input style={{marginTop:6,padding:'7px 10px'}} value={state.memos[r.start]||''} placeholder="메모" onChange={ev=>setMemoRun(r,ev.target.value)}/></div><button className="x" aria-label="삭제" onClick={()=>{if(confirm(`${single?r.start:r.start+' ~ '+r.end} ${r.st} 내역을 지울까요?`))rmRun(r);}}>×</button></div>;})}
+    {pick&&<RangePicker initial={range?range.start:todayStr()} onClose={()=>setPick(false)} onConfirm={(s,e2)=>{setRange({start:s,end:e2});setPick(false);}}/>}
+  </Sheet>;
+}
+
+/* ===== 달력 (급여기간 단위) ===== */
+function CalendarView({state,setState,periodAnchor,setPeriodAnchor}){
+  const [sel,setSel]=useState(null);
+  const alerted=useRef(new Set());
+  const pa=parse(periodAnchor);const per={start:ymd(pa.y,pa.m,1),end:ymd(pa.y,pa.m,daysInMonth(pa.y,pa.m))};
+  const data=calcPeriod(state,per.start,per.end);
+  const fd=dow(parse(per.start).y,parse(per.start).m,parse(per.start).d);
+  const cells=[];for(let i=0;i<fd;i++)cells.push(null);data.days.forEach(d=>cells.push(d));
+  const nav=dl=>{setPeriodAnchor(dl<0?addDays(per.start,-1):addDays(per.end,1));setSel(null);};
+  const RI=monthRestInfo(state,pa.y,pa.m),weCnt=RI.we,holCnt=RI.hol,extra=RI.extra,restCap=RI.cap,restLeft=RI.left,ymKey=pa.y+'-'+pa.m;
+  useEffect(()=>{if(RI.full&&restLeft<0&&!alerted.current.has(ymKey)){alerted.current.add(ymKey);alert(`${pa.y}년 ${pa.m}월은 루틴 휴무가 이 달 휴일 수보다 ${-restLeft}일 많습니다.\n휴무 ${-restLeft}일을 달력에서 '주간'으로 바꿔 지원근무 처리하세요.\n(추가 휴무를 받은 달이면 '＋추가'로 한도를 늘리면 됩니다)`);}},[pa.y,pa.m,restLeft]);
+  const changeExtra=d=>{const er={...(state.extraRest||{})};er[ymKey]=Math.max(0,(er[ymKey]||0)+d);setState({...state,extraRest:er});};
+  const setDay=(ds,st)=>{
+    const cur=dayStatus(state,ds),curPay=payStatus(state,ds);
+    if(st!==null&&st===cur)return; // 이미 그 상태면 변화 없음 (루틴 휴무를 다시 휴무로 눌러도 막히지 않게)
+    let addExtra=0;
+    if(st==='휴무'&&curPay!=='휴무'&&parse(ds).y===pa.y&&parse(ds).m===pa.m&&restLeft<=0){
+      if(!confirm(`이 달 휴무 한도(${restCap}일)를 다 썼어요.\n추가 휴무를 받은 거라면 이 달 한도를 1일 늘리고 입력할까요?`))return;addExtra=1;}
+    if(st!==null){const v=validatePlace(state,ds,st);if(!v.ok){alert(v.msg);return;}}
+    const ov={...state.overrides},auto={...(state.autoOff||{})},eb={...(state.eventBase||{})};
+    delete ov[ds];delete auto[ds];delete eb[ds];
+    // 루틴과 같은 상태로 바꾸면 수동 지정 대신 루틴으로 복귀
+    if(st!==null&&st!==dayStatus({...state,overrides:ov},ds))ov[ds]=st;
+    // 체육행사: 원래 근무를 기억해 두고 계산은 그 기준으로
+    if(st==='체육행사'&&curPay)eb[ds]=curPay;
+    const nx=addDays(ds,1),newPay=st==='체육행사'?curPay:(st===null?baseStatus(state,ds):st);
+    // 야간을 지우거나 바꾸면, 그 야간 때문에 자동으로 넣었던 다음날 비번도 정리
+    if(curPay==='야간'&&newPay!=='야간'&&auto[nx]){delete ov[nx];delete auto[nx];}
+    // 야간 입력 시 다음날 자동 비번 (이미 비번이거나 복무기간 밖이면 생략)
+    if(st==='야간'&&!ov[nx]){const ns=dayStatus({...state,overrides:ov},nx);if(ns!==null&&ns!=='비번'){ov[nx]='비번';auto[nx]=true;}}
+    const er={...(state.extraRest||{})};if(addExtra)er[ymKey]=(er[ymKey]||0)+1;
+    setState({...state,overrides:ov,autoOff:auto,eventBase:eb,extraRest:er});
+  };
+  const setMemo=(ds,v)=>{const mm={...state.memos};if(v.trim())mm[ds]=v;else delete mm[ds];setState({...state,memos:mm});};
+  const sameMonth=parse(per.start).m===parse(per.end).m&&parse(per.start).y===parse(per.end).y;
+  const ri0=rankInfo(state.profile.enlist,parse(per.start).y,parse(per.start).m,state.profile);
+  const legend=[['주간','var(--day)'],['야간','var(--night)'],['비번','var(--off)'],['휴무','var(--rest)'],['연가','var(--leave)'],['반가','var(--half)'],['병가','var(--sick)'],['체육행사','#a3e635'],['훈련','var(--train)'],...state.profile.customLeaves.map(c=>[c.name,colorOf(state,c.name)])];
+  const mealNote=(data.carryIn?' · 다음달 1일 비번 포함':'')+(data.carryOut?' · 1일 비번은 전월로':'');
+  return (
+    <div className="screen"><h1 className="title">달력</h1>
+      <div className="card">
+        <div className="row" style={{justifyContent:'space-between',marginBottom:8}}><button className="btn btn-ghost" style={{width:44,padding:10}} onClick={()=>nav(-1)}>‹</button><b style={{fontSize:19}}>{pa.y}년 {pa.m}월</b><button className="btn btn-ghost" style={{width:44,padding:10}} onClick={()=>nav(1)}>›</button></div>
+        {RI.any&&<div className="row" style={{justifyContent:'space-between',marginBottom:12,fontSize:12.5,gap:6}}>
+          <span className="muted" style={{flex:1}}>총 휴일: 주말 {weCnt} + 공휴일 {holCnt}{extra>0&&<> + <span style={{color:'var(--rest)',textDecoration:'underline',cursor:'pointer'}} onClick={()=>{if(confirm(`이 달 추가 휴무 1일을 취소할까요? (현재 +${extra})`))changeExtra(-1);}}>추가 {extra}</span></>} = {restCap}일{!RI.full&&<span className="dim"> (복무일 기준)</span>}</span>
+          <span className="row" style={{gap:6}}><span style={{fontWeight:800,color:restLeft<0?'var(--sick)':restLeft===0?'var(--sub)':'var(--rest)'}}>휴무 {restLeft}/{restCap}</span><button className="mini" style={{padding:'3px 8px',fontSize:11.5}} onClick={()=>{if(confirm('이 달에 추가 휴무를 받았나요? 휴무 한도를 1일 늘립니다.'))changeExtra(1);}}>＋추가</button></span></div>}
+        <div className="cal-grid">{['일','월','화','수','목','금','토'].map(w=><div key={w} className="cal-dow">{w}</div>)}</div>
+        <div className="cal-grid" style={{marginTop:4}}>{cells.map((c,i)=>{if(!c)return <div key={i}/>;const hol=HOLIDAYS[c.ds],st=c.st,col=st?colorOf(state,st):'var(--dim)';const tag=st==='오전반가'?'오전':st==='오후반가'?'오후':st==='보은연수'?'보은':(st&&st.length>2?st.slice(0,2):st);return <div key={i} className={"cal-cell"+(c.svc?'':' out')+(sel===c.ds?' sel':'')} onClick={()=>c.svc&&setSel(c.ds)} title={hol||''}><div className={"cal-num"+(hol?' hol':'')}>{c.d}</div>{state.memos[c.ds]&&<span className="cal-memo">📝</span>}{c.carried&&<span className="cal-memo" style={{left:3,right:'auto',color:'var(--sub)',fontSize:8,fontWeight:700}}>전월</span>}{st&&<div className="cal-tag" style={{background:col+'26',color:col}}>{tag}</div>}{c.svc&&<div className="cal-amt">+{won(c.daily)}</div>}</div>;})}</div>
+        <div className="legend">{legend.map(([k,v])=><span key={k}><i className="dot" style={{background:v}}/>{k}</span>)}</div>
+      </div>
+      <div className="card">
+        <div className="brk"><div><div className="l">기본급</div><div className="s">{sameMonth&&ri0?`${won(ri0.salary)}원 × (${data.inSvc}/${daysInMonth(parse(per.start).y,parse(per.start).m)}일) · ${ri0.rank} ${ri0.hobong}호봉`:'기간 일할 합산'}{data.excDays>0?` · 초과병가 ${data.excDays}일 미지급`:''}</div></div><div className="v">{won(data.base)}원</div></div>
+        <div className="brk"><div><div className="l">식비</div><div className="s">{won(mealRateFor(state.profile,pa.y))}원 × {data.mealDays}일{mealNote}</div></div><div className="v">{won(data.meal)}원</div></div>
+        <div className="brk"><div><div className="l">교통비</div><div className="s">{won(state.profile.transitCost)}원 × {data.transitDays}일{mealNote}</div></div><div className="v">{won(data.transit)}원</div></div>
+        <div className="brk"><div className="l" style={{fontSize:18}}>총 급여</div><div className="v" style={{fontSize:21,color:'var(--blue)'}}>{won(data.total)}원</div></div>
+      </div>
+      {sel && <DayModal ds={sel} state={state} onClose={()=>setSel(null)} onSet={setDay} onMemo={setMemo}/>}
+    </div>
+  );
+}
+function DayModal({ds,state,onClose,onSet,onMemo}){
+  const isOv=!!state.overrides[ds],cur=dayStatus(state,ds),hol=HOLIDAYS[ds];
+  const pick=['주간','야간','비번','휴무','체육행사','연가','오전반가','오후반가','병가','오전병가','오후병가',...state.profile.customLeaves.map(c=>c.name)];
+  const showMemo=cur&&!WORK.includes(cur);
+  return <Sheet title={ds} onClose={onClose} right={hol&&<span style={{color:'var(--holiday)',fontWeight:700,fontSize:13}}>🔴 {hol}</span>}>
+    <div className="note" style={{margin:'4px 0 14px'}}>현재: <b style={{color:colorOf(state,cur)}}>{cur||'-'}</b> {cur==='체육행사'?`(원래 ${payStatus(state,ds)||'-'} 기준으로 계산)`:(state.autoOff||{})[ds]?'(야간 다음날 자동)':isOv?'(수동 지정)':(cur==='훈련'||cur==='보은연수')?'(설정 기간)':'(루틴 자동)'}</div>
+    <div className="opt">{pick.map(t=><button key={t} className={cur===t?'on':''} style={cur===t?{background:colorOf(state,t),borderColor:colorOf(state,t),color:t==='체육행사'?'#16210a':'#fff'}:{}} onClick={()=>onSet(ds,t)}>{t}</button>)}</div>
+    {showMemo&&<label className="fld" style={{marginTop:16,marginBottom:8}}><span className="lab">메모(사유)</span><input value={state.memos[ds]||''} placeholder="예: 병원 진료" onChange={e=>onMemo(ds,e.target.value)}/></label>}
+    {isOv&&<button className="btn btn-ghost btn-sm" style={{marginTop:8}} onClick={()=>{onSet(ds,null);onClose();}}>수동 지정 해제 (루틴으로)</button>}
+    <button className="btn btn-sm" style={{marginTop:8}} onClick={onClose}>닫기</button>
+    <div className="note" style={{marginTop:12}}>· 야간 선택 시 다음날 자동 비번(야간을 지우면 같이 정리됨)<br/>· 체육행사: 근무로 표시만 하고 식비·교통비는 원래 근무대로(비번날이면 추가 지급 없음, 주간날이면 주간대로)<br/>· 대휴: 식비·교통비 없음, 월 휴무 한도와 별개</div>
+  </Sheet>;
+}
+
+/* ===== 루틴 ===== */
+function RoutineView({state,setState}){
+  const r=state.routine;const setR=p=>setState({...state,routine:{...r,...p}});const setPreset=p=>setR({pattern:p,cycle:[...PRESETS[p]]});
+  const tapCell=i=>{const c=[...r.cycle];c[i]=DAY_TYPES[(DAY_TYPES.indexOf(c[i])+1)%4];setR({cycle:c});};
+  return <div className="screen"><h1 className="title">근무 루틴</h1>
+    <div className="card"><div className="sec-lab">근무 형태</div><div className="opt" style={{gridTemplateColumns:'repeat(3,1fr)'}}>{[['3교대','3조2교대'],['주야비휴','4조2교대'],['통상','통상근무'],['주간전담','주간전담'],['야간전담','야간전담']].map(([k,l])=><button key={k} className={r.pattern===k?'on':''} style={r.pattern===k?{background:'var(--blue)',borderColor:'var(--blue)',color:'#fff'}:{}} onClick={()=>setPreset(k)}>{l}</button>)}</div>
+      <div className="note" style={{marginTop:10}}>· 3조2교대: 휴무 없이 주/야/비 반복, 휴무는 달력에서 직접.<br/>· 주간전담: 매일 주간, 휴무는 그 달 주말+공휴일 수만큼 달력에서 지정.<br/>· 야간전담: 야/비/휴 반복. 공휴일 적은 달엔 휴무 하나를 달력에서 <b>주간</b>으로 바꿔 지원근무 처리(홀수일 보정).</div></div>
+    <div className="card"><label className="fld"><span className="lab">사이클 시작일(기준일)</span><input type="date" value={r.anchor} onChange={e=>setR({anchor:e.target.value})}/></label><div className="sec-lab">사이클 ({r.cycle.length}일) · 셀 탭 = 주→야→비→휴</div><div className="cyc-grid">{r.cycle.map((t,i)=><div key={i} className="cyc-cell" onClick={()=>tapCell(i)} style={{background:colorOf(state,t)+'26',borderColor:colorOf(state,t)+'55',color:colorOf(state,t)}}><span style={{fontSize:9,color:'var(--dim)'}}>{i+1}</span>{t}</div>)}</div><div className="row" style={{gap:8,marginTop:14}}><button className="btn btn-ghost btn-sm" onClick={()=>setR({cycle:[...r.cycle,'주간']})}>+ 칸</button><button className="btn btn-ghost btn-sm" onClick={()=>r.cycle.length>1&&setR({cycle:r.cycle.slice(0,-1)})}>− 칸</button></div></div>
+    <div className="card"><div className="row" style={{justifyContent:'space-between'}}><div><b>야간 = 2일 근무 처리</b><div className="note">ON: 야간+비번 각각 식비·교통비</div></div><div className={"switch"+(r.nightAs2?' on':'')} onClick={()=>setR({nightAs2:!r.nightAs2})}><i/></div></div>
+      <div className="row" style={{justifyContent:'space-between',marginTop:16,paddingTop:16,borderTop:'1px solid var(--line)'}}><div style={{flex:1,paddingRight:12}}><b>말일 야간 → 다음달 1일 비번은 전월로</b><div className="note">예: 7/31 야간, 8/1 비번이면 8/1 비번의 식비·교통비를 7월 월급에 포함. 회사마다 달라서 선택. (기본급은 그대로)</div></div><div className={"switch"+(r.carryNightOff?' on':'')} onClick={()=>setR({carryNightOff:!r.carryNightOff})}><i/></div></div></div>
+  </div>;
+}
+
+/* ===== 설정: 메뉴 → 세부 ===== */
+// (컴포넌트 밖에 둬야 입력할 때마다 키보드가 내려가지 않음)
+const Field=({lab,children,last})=><label className="fld" style={last?{marginBottom:0}:{}}><span className="lab">{lab}</span>{children}</label>;
+function SettingsView(props){const [page,setPage]=useState(null);return <>{page&&<BackTo key={page} onBack={()=>setPage(null)}/>}<SettingsPages {...props} page={page} setPage={setPage}/></>;}
+function SettingsPages({state,setState,page,setPage}){
+  const inst=useInstall();
+  const p=state.profile,setP=x=>setState({...state,profile:{...p,...x}}),num=(k,v)=>setP({[k]:Number(v)||0});
+  if(page===null){
+    const menu=[['앱 설치','📲',inst.installed?'설치됨 · 오프라인 사용 가능':'홈 화면에 설치 · 오프라인'],['프로필','👤','소집일·복무지'],['급여','💰','식비·교통비·연도별 봉급'],['휴가','🔖','연가·병가·특휴·대휴'],['군적금','🏦','적금 계산'],['훈련소·연수','🎖️','훈련소·보은연수 기간'],['복무율','📊','실시간·소수점'],['백업·복구','💾','내보내기/불러오기·초기화']];
+    return <div className="screen"><h1 className="title">설정</h1>{menu.map(([k,ic,sub])=><div key={k} className="menu-item" onClick={()=>setPage(k)}><div className="menu-ic">{ic}</div><div style={{flex:1}}><b>{k}</b><div className="note">{sub}</div></div><span className="chev">›</span></div>)}
+      <div className="note" style={{marginTop:6,padding:'0 4px'}}>v1.6 · 지하철공익 월급계산기</div></div>;
+  }
+  const Top=({t})=><div className="topbar"><span className="back" onClick={()=>setPage(null)}>‹</span><h2>{t}</h2></div>;
+  if(page==='앱 설치'){const sw=typeof navigator!=='undefined'&&navigator.serviceWorker&&navigator.serviceWorker.controller;
+    return <div className="screen"><Top t="앱 설치"/>
+      <div className="card"><div className="sec-lab">홈 화면에 설치</div><InstallGuide inst={inst}/></div>
+      <div className="card"><div className="sec-lab">오프라인</div><div className="note">{sw?'✅ 오프라인 준비 완료 — 이 기기에선 인터넷 없어도 열려요.':ENV.file?'파일로 연 상태라 오프라인 저장이 안 돼요. 링크로 열어주세요.':'링크로 한 번 열면 오프라인용 파일이 저장돼요. (새로고침 한 번 후 적용)'}<br/>새 버전이 올라오면 인터넷 연결된 상태로 열 때 자동으로 바뀌어요. 입력한 데이터는 그대로 유지돼요.</div></div>
+      {state.settings.installDismissed&&!inst.installed&&<div className="card"><button className="btn btn-ghost btn-sm" onClick={()=>setState({...state,settings:{...state.settings,installDismissed:false}})}>홈 화면 설치 배너 다시 보기</button></div>}
+    </div>;}
+  if(page==='프로필')return <div className="screen"><Top t="프로필"/><div className="card"><Field lab="복무지명"><input value={p.place} onChange={e=>setP({place:e.target.value})}/></Field><Field lab="소집일"><input type="date" value={p.enlist} onChange={e=>setP({enlist:e.target.value,discharge:computeDischarge(e.target.value)})}/></Field><Field lab="소집해제일" last><input type="date" value={p.discharge} onChange={e=>setP({discharge:e.target.value})}/></Field><div className="note" style={{marginTop:6}}>소집일을 바꾸면 복무기간(1년 9개월) 기준으로 소집해제일이 자동 조정됨. 연장 등으로 다르면 소집해제일만 따로 수정 가능.</div></div></div>;
+  if(page==='급여'){
+    const years=[];for(let y=2027;y<=parse(p.discharge).y;y++)years.push(y);
+    const tbl=p.salaryTable||{};
+    const setSal=(y,r,v)=>setP({salaryTable:{...tbl,[y]:{...(tbl[y]||{}),[r]:Number(v)||0}}});
+    return <div className="screen"><Top t="급여"/>
+      <div className="card"><div className="sec-lab">식비·교통비 (1일)</div>
+        <Field lab="식비 2025년"><input type="number" value={p.mealCost2025} onChange={e=>num('mealCost2025',e.target.value)}/></Field>
+        <Field lab="식비 2026년"><input type="number" value={p.mealCost} onChange={e=>num('mealCost',e.target.value)}/></Field>
+        <Field lab="식비 2027년~ (바뀌면 수정)"><input type="number" value={p.mealCost2027||p.mealCost} onChange={e=>num('mealCost2027',e.target.value)}/></Field>
+        <Field lab="교통비" last><input type="number" value={p.transitCost} onChange={e=>num('transitCost',e.target.value)}/></Field></div>
+      {years.map(y=><div key={y} className="card"><div className="sec-lab">{y}년 봉급 (월)</div>
+        {['이병','일병','상병','병장'].map(r=><div key={r} className="round-row"><span className="rl">{r}</span><input type="number" value={(tbl[y]&&tbl[y][r])||salaryFor(p,y,r)} onChange={e=>setSal(y,r,e.target.value)}/><span className="muted">원</span></div>)}
+        <div className="note" style={{marginTop:6}}>{y}년 병 봉급은 아직 공식 발표 전이라 직전 연도와 같은 금액으로 계산 중. 발표되면 여기만 고치면 바로 반영됨.</div></div>)}
+    </div>;}
+  if(page==='휴가'){const setCL=(i,x)=>setP({customLeaves:p.customLeaves.map((c,j)=>j===i?{...c,...x}:c)});return <div className="screen"><Top t="휴가"/><div className="card"><div className="sec-lab">기본 휴가</div><Field lab="1년차 연가"><input type="number" value={p.leave1} onChange={e=>num('leave1',e.target.value)}/></Field><Field lab="2년차 연가"><input type="number" value={p.leave2} onChange={e=>num('leave2',e.target.value)}/></Field><Field lab="병가" last><input type="number" value={p.sick} onChange={e=>num('sick',e.target.value)}/></Field></div>
+    <div className="card"><div className="sec-lab">추가 휴가 (받은 일수 입력)</div>{p.customLeaves.map((c,i)=><div key={c.name} style={{border:'1px solid var(--line)',borderRadius:12,padding:12,marginBottom:10}}><div className="row" style={{gap:8,marginBottom:8}}><b style={{flex:1,color:colorOf(state,c.name)}}>{c.name}</b><input style={{width:90}} type="number" value={c.days} onChange={e=>setCL(i,{days:Number(e.target.value)||0})} placeholder="일수"/><span className="muted">일</span></div><input value={c.memo} onChange={e=>setCL(i,{memo:e.target.value})} placeholder={c.name==='대휴'?'메모 (예: 6/10 체육행사)':'사유/메모 (어떻게 받았는지)'}/></div>)}<div className="note">받은 만큼 일수를 넣어야 달력에 입력 가능. 0이면 달력에서 선택 시 안내창이 뜸.<br/>대휴 = 비번날 체육행사 등으로 받은 대체휴무. 식비·교통비 없음, 월 휴무 한도와 별개.</div></div></div>;}
+  if(page==='군적금')return <SavingsView state={state} setState={setState} Top={Top}/>;
+  if(page==='훈련소·연수')return <div className="screen"><Top t="훈련소·연수"/><div className="card"><div className="sec-lab">식비·교통비 미지급, 봉급 정상</div><div className="row" style={{gap:8,marginBottom:14}}><Field lab="훈련 입소"><input type="date" value={p.trainStart} onChange={e=>setP({trainStart:e.target.value})}/></Field><Field lab="훈련 퇴소"><input type="date" value={p.trainEnd} onChange={e=>setP({trainEnd:e.target.value})}/></Field></div><div className="row" style={{gap:8}}><Field lab="보은연수 시작"><input type="date" value={p.boeunStart} onChange={e=>setP({boeunStart:e.target.value})}/></Field><Field lab="보은연수 종료"><input type="date" value={p.boeunEnd} onChange={e=>setP({boeunEnd:e.target.value})}/></Field></div></div></div>;
+  if(page==='복무율'){const s=state.settings,setS=x=>setState({...state,settings:{...s,...x}});return <div className="screen"><Top t="복무율"/><div className="card"><div className="row" style={{justifyContent:'space-between',marginBottom:16}}><div><b>실시간 갱신</b><div className="note">현재 시각 기준 실시간 상승</div></div><div className={"switch"+(s.pctRealtime?' on':'')} onClick={()=>setS({pctRealtime:!s.pctRealtime})}><i/></div></div><Field lab="소수점 자리수" last><select value={s.pctDecimals} onChange={e=>setS({pctDecimals:Number(e.target.value)})}>{[1,2,3,4,5,6,7].map(n=><option key={n} value={n}>{n}번째</option>)}</select></Field></div></div>;}
+  if(page==='백업·복구'){
+    const exportJSON=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`야내려_백업_${todayStr()}.json`;a.click();};
+    const importJSON=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!isOurBackup(o)){alert(o&&o.data&&o.data.vacations?'이건 공익인간 백업 파일이에요. 아래 "공익인간 백업 파일 불러오기"를 이용하세요.':'이 앱 백업 파일이 아닙니다. (현재 데이터는 그대로 유지됨)');return;}if(!confirm('현재 데이터를 이 백업 내용으로 바꿉니다. 계속할까요?'))return;setState(mergeState(o));alert('복구 완료');}catch(err){alert('파일을 읽을 수 없음');}};r.readAsText(f);e.target.value='';};
+    const importGongik=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const res=parseGongik(JSON.parse(r.result));if(!res){alert('공익인간 백업 형식이 아닙니다. (다른 종류의 파일이거나 형식이 안 맞음)');return;}const {ov,memos,boeun,train,imported,skipped}=res;const np={...state.profile};if(boeun){np.boeunStart=boeun.start;np.boeunEnd=boeun.end;}if(train){np.trainStart=train.start;np.trainEnd=train.end;}setState({...state,profile:np,overrides:{...state.overrides,...ov},memos:{...state.memos,...memos}});alert(`공익인간에서 ${imported}건 불러옴.`+(boeun?`\n보은연수 기간(${boeun.start}~${boeun.end}) 설정에 자동 반영됨.`:'')+(skipped.length?`\n매핑 안 됨: ${skipped.join(', ')}`:'')+`\n여러 날짜짜리는 연속 입력되니 근무표와 대조해 조정하세요. 특휴 등은 설정→휴가에서 받은 일수를 입력해야 잔여가 맞습니다.`);}catch(err){alert('공익인간 백업 파일이 아니거나 읽을 수 없습니다.');}};r.readAsText(f);e.target.value='';};
+    return <div className="screen"><Top t="백업·복구"/>
+      <div className="card"><div className="sec-lab">이 앱 백업</div><div className="row" style={{gap:8}}><button className="btn btn-ghost btn-sm" onClick={exportJSON}>📤 내보내기</button><label className="btn btn-ghost btn-sm" style={{textAlign:'center',cursor:'pointer'}}>📥 불러오기<input type="file" accept="application/json" style={{display:'none'}} onChange={importJSON}/></label></div></div>
+      <div className="card"><div className="sec-lab">공익인간 앱에서 이적</div><label className="btn btn-sm" style={{textAlign:'center',cursor:'pointer',display:'block'}}>공익인간 백업 파일 불러오기<input type="file" accept="application/json" style={{display:'none'}} onChange={importGongik}/></label><div className="note" style={{marginTop:10}}>공익인간 앱에서 백업한 JSON 파일을 선택하면 연가·병가·특휴 등이 자동 입력됩니다. (기존 입력에 추가됨)</div></div>
+      <div className="card"><button className="btn btn-ghost btn-sm" onClick={()=>{if(confirm('데이터를 초기값으로 되돌릴까요?')){try{localStorage.removeItem(KEY);}catch(e){}location.reload();}}}>데이터 초기화</button></div></div>;
+  }
+  return null;
+}
+
+/* ===== 군적금 ===== */
+function SavingsView({state,setState,Top}){
+  const sv=state.savings;const setSv=x=>setState({...state,savings:{...sv,...x}});
+  const [open,setOpen]=useState(false);
+  // 회차 수 = 첫납입~만기 개월
+  const N=Math.max(monthsBetween(sv.firstDate,sv.maturityDate),1);
+  // 회차 배열 길이 동기화
+  useEffect(()=>{let a=sv.roundAmounts||[];if(a.length!==N){const na=Array.from({length:N},(_,i)=>a[i]!==undefined?a[i]:sv.monthly);setSv({roundAmounts:na});}},[N]);
+  const amts=sv.roundAmounts||[];const res=computeSavings({...sv,roundAmounts:amts});
+  const setRound=(i,v)=>{const a=[...amts];a[i]=Number(v)||0;setSv({roundAmounts:a});};
+  const applyAll=()=>setSv({roundAmounts:Array(N).fill(Number(sv.monthly)||0)});
+  return <div className="screen"><Top t="군적금"/>
+    <div className="card">
+      <label className="fld"><span className="lab">첫 납입일</span><input type="date" value={sv.firstDate} onChange={e=>setSv({firstDate:e.target.value})}/></label>
+      <label className="fld"><span className="lab">만기 일자</span><input type="date" value={sv.maturityDate} onChange={e=>setSv({maturityDate:e.target.value})}/></label>
+      <label className="fld"><span className="lab">연 이자율 (%)</span><input type="number" step="0.01" value={sv.rate} onChange={e=>setSv({rate:Number(e.target.value)||0})}/></label>
+      <label className="fld"><span className="lab">매달 납입액</span><input type="number" value={sv.monthly} onChange={e=>setSv({monthly:Number(e.target.value)||0})}/></label>
+      <button className="btn btn-ghost btn-sm" onClick={applyAll}>매달 납입액으로 전체 회차 채우기</button>
+      <div className="row" style={{justifyContent:'space-between',marginTop:16}}><div><b>매칭지원금 적용</b><div className="note">원금 100% 정부 매칭(1:1) 추정</div></div><div className={"switch"+(sv.matching?' on':'')} onClick={()=>setSv({matching:!sv.matching})}><i/></div></div>
+    </div>
+    <div className="card"><div className="row" style={{justifyContent:'space-between'}}><div className="sec-lab" style={{margin:0}}>월 납입액 상세 ({N}회차)</div><span className="muted" style={{fontSize:13,cursor:'pointer'}} onClick={()=>setOpen(!open)}>{open?'접기 ▲':'펼치기 ▼'}</span></div>
+      {open&&<div style={{marginTop:10}}>{amts.map((a,i)=><div key={i} className="round-row"><span className="rl">{i+1}회차</span><input type="number" value={a} onChange={e=>setRound(i,e.target.value)}/><span className="muted">원</span></div>)}</div>}
+    </div>
+    <div className="card">
+      <div className="brk"><div className="l">총 원금</div><div className="v">{won(res.principal)}원</div></div>
+      <div className="brk"><div><div className="l">예상 이자</div><div className="s">단리 · 연 {sv.rate}%</div></div><div className="v">{won(res.interest)}원</div></div>
+      <div className="brk"><div className="l">매칭지원금</div><div className="v">{won(res.matching)}원</div></div>
+      <div className="brk"><div className="l" style={{fontSize:18}}>총 수령액</div><div className="v" style={{fontSize:21,color:'var(--blue)'}}>{won(res.total)}원</div></div>
+      <div className="note" style={{marginTop:10}}>※ 추정치. 실제 이자·매칭지원금은 가입 상품·정부 규정에 따라 다를 수 있음(투자·금융 조언 아님).</div>
+    </div>
+  </div>;
+}
+
+/* ===== 온보딩 (첫 실행 시 1회) ===== */
+function Onboarding({onDone}){
+  const [enlist,setEnlist]=useState(todayStr());
+  const [discharge,setDischarge]=useState(computeDischarge(todayStr()));
+  const [ts,setTs]=useState(''),[te,setTe]=useState('');
+  const setE=v=>{setEnlist(v);setDischarge(computeDischarge(v));};
+  const start=()=>{if((ts&&!te)||(!ts&&te)){alert('훈련소 기간은 시작일·종료일을 둘 다 넣거나 둘 다 비워주세요.');return;}if(ts&&te&&epoch(te)<epoch(ts)){alert('훈련소 종료일이 시작일보다 빠릅니다.');return;}onDone(enlist,discharge,ts,te);};
+  return <div className="screen"><h1 className="title">시작하기</h1>
+    <div className="card">
+      <div className="note" style={{marginBottom:16,fontSize:14,color:'var(--sub)'}}>지하철공익 월급계산기입니다.<br/>먼저 본인 정보를 입력하세요. (나중에 설정에서 수정 가능)</div>
+      <label className="fld"><span className="lab">소집일</span><input type="date" value={enlist} onChange={e=>setE(e.target.value)}/></label>
+      <label className="fld"><span className="lab">소집해제일 (자동: 1년 9개월, 다르면 수정)</span><input type="date" value={discharge} onChange={e=>setDischarge(e.target.value)}/></label>
+      <div className="sec-lab" style={{marginTop:4}}>훈련소 기간 <span className="dim" style={{fontWeight:500}}>(선택 · 이 기간은 식비·교통비 없음)</span></div>
+      <div className="row" style={{gap:8,marginBottom:14}}><label className="fld" style={{flex:1,marginBottom:0}}><span className="lab">시작</span><input type="date" value={ts} onChange={e=>setTs(e.target.value)}/></label><label className="fld" style={{flex:1,marginBottom:0}}><span className="lab">종료</span><input type="date" value={te} onChange={e=>setTe(e.target.value)}/></label></div>
+      <button className="btn" onClick={start}>시작</button>
+    </div>
+    <div className="card"><div className="note">시작 후 ① 루틴 탭에서 본인 근무 형태(3조2교대 등)와 사이클 시작일 설정, ② 설정 탭에서 식비·교통비·휴가 일수 입력하면 됩니다.</div></div>
+  </div>;
+}
+
+/* ===== 루트 ===== */
+function App(){
+  const [state,setState]=useState(()=>load()||DEFAULT_STATE);
+  const [tab,setTab]=useState('home');
+  const [periodAnchor,setPeriodAnchor]=useState(()=>todayStr());
+  useEffect(()=>{persist(state);},[state]);
+  if(!state.onboarded) return <Onboarding onDone={(enlist,discharge,ts,te)=>setState({...state,onboarded:true,profile:{...state.profile,enlist,discharge,trainStart:ts||'',trainEnd:te||''},savings:{...state.savings,firstDate:enlist,maturityDate:discharge},routine:{...state.routine,anchor:enlist}})}/>;
+  const tabs=[['home','🏠','홈'],['cal','📅','달력'],['routine','🔁','루틴'],['settings','⚙️','설정']];
+  return <div>
+    {tab!=='home'&&<BackTo key={tab} onBack={()=>setTab('home')}/>}
+    {tab==='home'&&<Dashboard state={state} setState={setState} setTab={setTab} setPeriodAnchor={setPeriodAnchor}/>}
+    {tab==='cal'&&<CalendarView state={state} setState={setState} periodAnchor={periodAnchor} setPeriodAnchor={setPeriodAnchor}/>}
+    {tab==='routine'&&<RoutineView state={state} setState={setState}/>}
+    {tab==='settings'&&<SettingsView state={state} setState={setState}/>}
+    <div className="tabbar">{tabs.map(([k,ic,l])=><button key={k} className={tab===k?'on':''} onClick={()=>setTab(k)}><span className="ico">{ic}</span>{l}</button>)}</div>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
